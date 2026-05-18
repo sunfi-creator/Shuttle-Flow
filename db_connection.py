@@ -2,12 +2,22 @@ import mysql.connector
 from mysql.connector import Error
 import streamlit as st
 
-DB_CONFIG = {
-    "host": "localhost",
-    "user": "root",
-    "password": "sazzadsunfi",
-    "database": "shuttleflow"
-}
+# Cloud-ready secure database configuration
+if "DB_HOST" in st.secrets:
+    DB_CONFIG = {
+        "host": st.secrets["DB_HOST"],
+        "user": st.secrets["DB_USER"],
+        "password": st.secrets["DB_PASSWORD"],
+        "database": st.secrets["DB_DATABASE"],
+        "port": int(st.secrets.get("DB_PORT", 3306))
+    }
+else:
+    DB_CONFIG = {
+        "host": "localhost",
+        "user": "root",
+        "password": "sazzadsunfi",
+        "database": "shuttleflow"
+    }
 
 def get_connection():
     try:
@@ -28,11 +38,27 @@ def get_connection_no_db():
         return None
 
 def init_database():
-    conn = get_connection_no_db()
+    # First check if the database is already allocated/pre-created (common in cloud databases)
+    conn = get_connection()
+    is_precreated = False
+    
+    if conn:
+        is_precreated = True
+    else:
+        # If connection with database failed, try connecting without DB to bootstrap locally
+        conn = get_connection_no_db()
+        
     if conn:
         cursor = conn.cursor()
-        cursor.execute("CREATE DATABASE IF NOT EXISTS shuttleflow")
-        cursor.execute("USE shuttleflow")
+        if not is_precreated:
+            try:
+                cursor.execute("CREATE DATABASE IF NOT EXISTS shuttleflow")
+                cursor.execute("USE shuttleflow")
+            except Error as e:
+                st.error(f"Database Initialization Error: {e}")
+                cursor.close()
+                conn.close()
+                return False
         
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS users (
