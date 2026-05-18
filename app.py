@@ -139,6 +139,58 @@ st.markdown("""
         margin: 0;
         font-weight: 600;
     }
+    
+    /* =========================================================================
+       📱 Mobile-First Responsive Stylesheet
+       ========================================================================= */
+    @media (max-width: 768px) {
+        /* Force Streamlit columns to stack vertically on mobile screens */
+        [data-testid="column"] {
+            width: 100% !important;
+            flex: 1 1 100% !important;
+            min-width: 100% !important;
+            margin-bottom: 1rem !important;
+        }
+        
+        /* Optimize header sizes for mobile readability */
+        h1 {
+            font-size: 2rem !important;
+        }
+        h2 {
+            font-size: 1.6rem !important;
+        }
+        h3 {
+            font-size: 1.2rem !important;
+        }
+        
+        /* Adjust stats counter values for mobile views */
+        .stat-number {
+            font-size: 2rem !important;
+        }
+        
+        /* Reduce padding inside cards to maximize horizontal screen real estate */
+        .card {
+            padding: 1rem !important;
+        }
+        .stat-card {
+            padding: 1.2rem 1rem !important;
+        }
+        
+        /* Prevent UI squeezing inside flex containers (e.g. complaint cards) */
+        .card [style*="display: flex"] {
+            flex-wrap: wrap !important;
+            gap: 8px !important;
+        }
+        
+        /* Adjust the tabs width for mobile scrolling */
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 5px !important;
+        }
+        .stTabs [data-baseweb="tab"] {
+            padding: 0.5rem 0.75rem !important;
+            font-size: 0.9rem !important;
+        }
+    }
 </style>
 """, unsafe_allow_html=True)
 
